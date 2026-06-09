@@ -1,285 +1,227 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Compliment Exchange Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>칭찬 주고받기 게임</title>
   <style>
     :root {
-      --bg-a: #fff4f7;
-      --bg-b: #edf6ff;
-      --surface: rgba(255, 255, 255, 0.86);
-      --surface-strong: rgba(255, 255, 255, 0.96);
-      --text: #2b2330;
-      --muted: #6f6474;
-      --shadow: 0 22px 48px rgba(65, 40, 77, 0.14);
-      --line: rgba(58, 40, 62, 0.08);
-      --gold: #ffbf3f;
-      --danger: #ef476f;
-      --success: #22a35a;
-      --player-1: #ff6b98;
-      --player-1-soft: #ffd4e2;
-      --player-2: #4f8dfc;
-      --player-2-soft: #d8e7ff;
-      --active: var(--player-1);
-      --active-soft: var(--player-1-soft);
-      --button-text: #ffffff;
+      --bg-1: #fff8f1;
+      --bg-2: #fff4cc;
+      --bg-3: #dff8ef;
+      --ink: #5f506c;
+      --ink-soft: #7d6d8b;
+      --pink: #ff9db5;
+      --pink-deep: #ff6d96;
+      --yellow: #ffd96f;
+      --mint: #9be7cc;
+      --mint-deep: #5ec5a3;
+      --card: rgba(255, 255, 255, 0.82);
+      --line: rgba(95, 80, 108, 0.12);
+      --shadow: 0 24px 60px rgba(255, 141, 171, 0.22);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
     }
 
     * {
       box-sizing: border-box;
     }
 
-    html,
-    body {
+    html, body {
       margin: 0;
       min-height: 100%;
+      font-family: "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(255, 171, 197, 0.5), transparent 30%),
+        radial-gradient(circle at top right, rgba(255, 226, 140, 0.45), transparent 28%),
+        radial-gradient(circle at bottom center, rgba(137, 226, 197, 0.35), transparent 26%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2) 42%, var(--bg-3));
     }
 
     body {
-      font-family: "Trebuchet MS", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at top left, rgba(255, 107, 152, 0.28), transparent 28%),
-        radial-gradient(circle at top right, rgba(79, 141, 252, 0.24), transparent 28%),
-        linear-gradient(135deg, var(--bg-a), var(--bg-b));
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 16px;
       overflow-x: hidden;
     }
 
-    body.theme-player-1 {
-      --active: var(--player-1);
-      --active-soft: var(--player-1-soft);
-    }
-
-    body.theme-player-2 {
-      --active: var(--player-2);
-      --active-soft: var(--player-2-soft);
-    }
-
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 8;
-    }
-
-    .app-shell {
-      width: min(100%, 480px);
-      min-height: calc(100vh - 32px);
-      display: flex;
-      flex-direction: column;
+    .app {
       position: relative;
-      z-index: 2;
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
     }
 
-    .scoreboard {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      backdrop-filter: blur(14px);
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      border-radius: 24px;
-      box-shadow: var(--shadow);
-      padding: 14px;
-      margin-bottom: 14px;
-      display: none;
+    .glow {
+      position: fixed;
+      inset: auto;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      filter: blur(12px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
     }
 
-    .scoreboard.visible {
-      display: block;
-      animation: rise-in 0.35s ease;
+    .glow.one {
+      top: -80px;
+      left: -60px;
+      background: rgba(255, 160, 184, 0.45);
     }
 
-    .score-grid {
+    .glow.two {
+      right: -70px;
+      top: 160px;
+      background: rgba(255, 223, 112, 0.4);
+    }
+
+    .glow.three {
+      bottom: -110px;
+      left: 20%;
+      background: rgba(121, 229, 196, 0.4);
+    }
+
+    .hero {
+      position: relative;
+      z-index: 1;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 22px;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: stretch;
+      margin-bottom: 24px;
     }
 
-    .score-card {
-      padding: 12px;
-      border-radius: 18px;
-      background: var(--surface-strong);
-      border: 1px solid var(--line);
-      min-height: 94px;
-    }
-
-    .score-card.active {
-      border-color: color-mix(in srgb, var(--active) 34%, white);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--active) 18%, transparent);
-    }
-
-    .score-card.player-1 {
-      background: linear-gradient(180deg, rgba(255, 107, 152, 0.12), rgba(255, 255, 255, 0.94));
-    }
-
-    .score-card.player-2 {
-      background: linear-gradient(180deg, rgba(79, 141, 252, 0.12), rgba(255, 255, 255, 0.94));
-    }
-
-    .score-name {
-      font-size: 0.92rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .score-value {
-      font-size: 1.9rem;
-      font-weight: 800;
-      line-height: 1;
-      margin-bottom: 6px;
-    }
-
-    .score-meta {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .round-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .progress-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      border-radius: 999px;
-      padding: 8px 12px;
-      background: color-mix(in srgb, var(--active) 12%, white);
-      color: color-mix(in srgb, var(--active) 72%, #402838);
-      font-weight: 700;
-    }
-
-    .screen {
-      background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.55);
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: var(--radius-xl);
       box-shadow: var(--shadow);
-      border-radius: 30px;
-      padding: 24px 20px 22px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      backdrop-filter: blur(14px);
-      opacity: 0;
-      transform: translateY(18px) scale(0.98);
-      transition: opacity 0.32s ease, transform 0.32s ease;
+      position: relative;
+      overflow: hidden;
     }
 
-    .screen.entered {
-      opacity: 1;
-      transform: translateY(0) scale(1);
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.25), transparent 55%);
+      pointer-events: none;
+    }
+
+    .hero-card {
+      padding: 30px;
     }
 
     .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      width: fit-content;
-      padding: 8px 12px;
+      padding: 8px 14px;
       border-radius: 999px;
-      margin-bottom: 14px;
-      background: color-mix(in srgb, var(--active) 12%, white);
-      color: color-mix(in srgb, var(--active) 76%, #402838);
-      font-size: 0.85rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.6);
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
     }
 
-    h1,
-    h2,
-    h3,
-    p {
+    h1 {
+      margin: 18px 0 10px;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      line-height: 1.02;
+    }
+
+    .hero p {
       margin: 0;
-    }
-
-    .title {
-      font-size: clamp(2rem, 5vw, 2.7rem);
-      line-height: 0.98;
-      margin-bottom: 12px;
-      letter-spacing: -0.04em;
-    }
-
-    .subtitle {
-      color: var(--muted);
       font-size: 1rem;
-      line-height: 1.55;
-      margin-bottom: 24px;
+      line-height: 1.7;
+      color: var(--ink-soft);
+      max-width: 58ch;
     }
 
-    .stack {
+    .stats {
       display: grid;
       gap: 14px;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 26px;
+    }
+
+    .stat {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255,255,255,0.65);
+      border: 1px solid rgba(255,255,255,0.75);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      font-size: 0.93rem;
+      color: var(--ink-soft);
+    }
+
+    .setup-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .setup-card h2,
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 1.22rem;
+    }
+
+    .setup-grid {
+      display: grid;
+      gap: 12px;
     }
 
     label {
-      display: grid;
-      gap: 8px;
+      font-size: 0.92rem;
       font-weight: 700;
-      font-size: 0.95rem;
+      color: var(--ink-soft);
+      display: block;
+      margin-bottom: 8px;
     }
 
-    input,
-    textarea {
-      width: 100%;
-      border: 1px solid rgba(54, 42, 61, 0.12);
-      border-radius: 18px;
-      padding: 15px 16px;
+    input, select, button {
       font: inherit;
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.94);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-      resize: vertical;
     }
 
-    input:focus,
-    textarea:focus {
+    input, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.84);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 14px 15px;
       outline: none;
-      border-color: color-mix(in srgb, var(--active) 48%, white);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--active) 18%, transparent);
-      transform: translateY(-1px);
+      transition: 0.2s ease;
     }
 
-    textarea {
-      min-height: 160px;
-      line-height: 1.5;
-    }
-
-    .helper-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 6px;
+    input:focus, select:focus {
+      border-color: rgba(255, 109, 150, 0.35);
+      box-shadow: 0 0 0 5px rgba(255, 157, 181, 0.18);
     }
 
     .button-row {
-      display: grid;
-      gap: 12px;
-      margin-top: 22px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     button {
-      appearance: none;
       border: 0;
-      border-radius: 20px;
-      padding: 16px 18px;
-      font: inherit;
+      border-radius: 16px;
+      padding: 14px 18px;
       font-weight: 800;
       cursor: pointer;
       transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
@@ -294,781 +236,1012 @@
     }
 
     button:disabled {
+      opacity: 0.55;
       cursor: not-allowed;
-      opacity: 0.45;
       transform: none;
     }
 
     .primary-btn {
-      background: linear-gradient(135deg, color-mix(in srgb, var(--active) 86%, white), var(--active));
-      color: var(--button-text);
-      box-shadow: 0 18px 24px color-mix(in srgb, var(--active) 26%, transparent);
+      color: white;
+      background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+      box-shadow: 0 14px 24px rgba(255, 109, 150, 0.28);
+      flex: 1 1 180px;
     }
 
     .secondary-btn {
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--text);
-      border: 1px solid rgba(54, 42, 61, 0.1);
+      background: linear-gradient(135deg, #fff5a9, #bff4df);
+      color: var(--ink);
+      flex: 1 1 140px;
     }
 
-    .theme-band {
-      border-radius: 24px;
-      padding: 16px;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--active) 18%, white), rgba(255, 255, 255, 0.92));
-      border: 1px solid color-mix(in srgb, var(--active) 20%, white);
-      margin-bottom: 20px;
+    .ghost-btn {
+      background: rgba(255,255,255,0.72);
+      color: var(--ink-soft);
+      border: 1px solid rgba(95, 80, 108, 0.1);
     }
 
-    .turn-label {
-      color: color-mix(in srgb, var(--active) 74%, #3c2531);
-      font-weight: 800;
-      margin-bottom: 6px;
-      font-size: 0.85rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .turn-copy {
-      font-size: 1.08rem;
-      line-height: 1.45;
-    }
-
-    .quote-card {
-      padding: 18px;
-      border-radius: 24px;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid rgba(54, 42, 61, 0.08);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-
-    .quote-text {
-      font-size: 1.14rem;
-      line-height: 1.6;
-      margin-bottom: 14px;
-      white-space: pre-wrap;
-    }
-
-    .quote-meta {
-      color: var(--muted);
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
-
-    .stars {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin: 24px 0 12px;
-      flex-wrap: wrap;
-    }
-
-    .star-btn {
-      width: 54px;
-      height: 54px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(54, 42, 61, 0.1);
-      color: #c7bcc8;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.85rem;
-      padding: 0;
+    .main-grid {
       position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 22px;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: start;
+    }
+
+    .column {
+      display: grid;
+      gap: 22px;
+    }
+
+    .players-panel,
+    .game-panel,
+    .inbox-panel,
+    .activity-panel {
+      padding: 24px;
+    }
+
+    .player-cards {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .player-card {
+      position: relative;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.78);
       overflow: hidden;
     }
 
-    .star-btn.active {
-      color: var(--gold);
-      background: linear-gradient(180deg, #fff8dd, #ffffff);
-      border-color: rgba(255, 191, 63, 0.55);
-      transform: translateY(-2px) scale(1.04);
-      box-shadow: 0 12px 22px rgba(255, 191, 63, 0.22);
-    }
-
-    .star-btn.active::after {
+    .player-card::after {
       content: "";
       position: absolute;
-      inset: 0;
-      background: radial-gradient(circle, rgba(255, 231, 150, 0.7), transparent 68%);
-      animation: pulse-ring 0.45s ease;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      right: -30px;
+      bottom: -35px;
+      opacity: 0.4;
+      background: radial-gradient(circle, rgba(255,255,255,0.72), transparent 70%);
     }
 
-    .rating-copy {
-      text-align: center;
-      color: var(--muted);
-      margin-bottom: 20px;
-      min-height: 24px;
+    .player-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+
+    .player-name {
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink);
+      background: rgba(255,255,255,0.84);
+    }
+
+    .score {
+      margin-top: 10px;
+      font-size: 2rem;
+      font-weight: 900;
+    }
+
+    .score small {
+      font-size: 0.95rem;
       font-weight: 700;
+      color: var(--ink-soft);
+      margin-left: 6px;
     }
 
-    .results-banner {
-      padding: 18px;
-      border-radius: 26px;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--active) 18%, white), rgba(255, 255, 255, 0.98));
-      border: 1px solid color-mix(in srgb, var(--active) 24%, white);
+    .meter {
+      margin-top: 16px;
+      height: 12px;
+      background: rgba(95, 80, 108, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--yellow), var(--pink), var(--mint));
+      width: 0;
+      transition: width 0.35s ease;
+    }
+
+    .game-panel {
+      min-height: 560px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       margin-bottom: 18px;
     }
 
-    .winner-line {
-      font-size: clamp(2rem, 6vw, 2.8rem);
-      line-height: 1;
-      margin: 8px 0 6px;
-      letter-spacing: -0.05em;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 16px 0 22px;
-    }
-
-    .stat-box {
+    .card-stage {
+      position: relative;
+      min-height: 320px;
+      border-radius: 24px;
       padding: 16px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(54, 42, 61, 0.08);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.25)),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255,255,255,0.16),
+          rgba(255,255,255,0.16) 14px,
+          rgba(255,255,255,0.08) 14px,
+          rgba(255,255,255,0.08) 28px
+        );
+      border: 1px dashed rgba(95, 80, 108, 0.18);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .stat-label {
-      color: var(--muted);
-      font-size: 0.84rem;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-weight: 800;
+    .placeholder {
+      max-width: 320px;
+      text-align: center;
+      color: var(--ink-soft);
+      line-height: 1.7;
     }
 
-    .stat-value {
-      font-size: 1.45rem;
-      font-weight: 800;
+    .compliment-card {
+      position: relative;
+      width: min(100%, 420px);
+      min-height: 230px;
+      border-radius: 26px;
+      padding: 24px 24px 22px;
+      background:
+        radial-gradient(circle at top right, rgba(255,255,255,0.78), transparent 28%),
+        linear-gradient(140deg, rgba(255,255,255,0.96), rgba(255, 248, 210, 0.92) 55%, rgba(212, 252, 239, 0.95));
+      border: 1px solid rgba(255,255,255,0.92);
+      box-shadow: 0 28px 60px rgba(122, 85, 105, 0.18);
+      display: grid;
+      gap: 18px;
+      transform-origin: center;
     }
 
-    .mini-tag {
+    .compliment-card.fly-in {
+      animation: flyIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .card-tag {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      width: fit-content;
+      padding: 8px 12px;
       border-radius: 999px;
-      padding: 6px 10px;
-      background: color-mix(in srgb, var(--active) 10%, white);
-      color: color-mix(in srgb, var(--active) 76%, #402838);
+      background: rgba(255, 157, 181, 0.14);
+      color: var(--pink-deep);
       font-weight: 800;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
     }
 
-    .tip-box {
-      margin-top: 12px;
-      padding: 14px 16px;
+    .card-text {
+      font-size: clamp(1.25rem, 2.8vw, 1.8rem);
+      line-height: 1.45;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+    }
+
+    .send-bar {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1.1fr 0.9fr auto;
+      margin-top: 18px;
+      align-items: end;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+      max-height: 480px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .list::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .list::-webkit-scrollbar-thumb {
+      background: rgba(95, 80, 108, 0.16);
+      border-radius: 999px;
+    }
+
+    .message-item,
+    .activity-item {
+      background: rgba(255,255,255,0.74);
+      border: 1px solid rgba(255,255,255,0.82);
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.8);
-      border: 1px dashed color-mix(in srgb, var(--active) 28%, white);
-      color: var(--muted);
+      padding: 14px 16px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .message-top,
+    .activity-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
       font-size: 0.9rem;
-      line-height: 1.5;
+      color: var(--ink-soft);
     }
 
-    .screen-footer {
-      margin-top: auto;
-      padding-top: 22px;
+    .message-body {
+      font-size: 1rem;
+      line-height: 1.6;
+      font-weight: 700;
     }
 
-    .center {
+    .empty {
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.55);
+      color: var(--ink-soft);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(24px);
+      background: rgba(95, 80, 108, 0.92);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 16px 30px rgba(95, 80, 108, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.28s ease;
+      z-index: 40;
       text-align: center;
     }
 
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .particle-layer {
+      position: fixed;
+      inset: 0;
       overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
+      pointer-events: none;
+      z-index: 50;
     }
 
-    @keyframes rise-in {
-      from {
+    .particle {
+      position: absolute;
+      font-size: 18px;
+      opacity: 0;
+      animation: burst 1.3s ease-out forwards;
+      text-shadow: 0 8px 16px rgba(95, 80, 108, 0.15);
+    }
+
+    .footer-note {
+      position: relative;
+      z-index: 1;
+      margin-top: 20px;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+    }
+
+    @keyframes flyIn {
+      0% {
         opacity: 0;
-        transform: translateY(-12px);
+        transform: translate(180px, -140px) rotate(14deg) scale(0.82);
       }
-      to {
+      58% {
         opacity: 1;
-        transform: translateY(0);
+        transform: translate(-8px, 8px) rotate(-4deg) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0) scale(1);
       }
     }
 
-    @keyframes pulse-ring {
-      from {
-        opacity: 0.85;
-        transform: scale(0.4);
-      }
-      to {
+    @keyframes burst {
+      0% {
         opacity: 0;
-        transform: scale(1.1);
+        transform: translate(0, 0) scale(0.2) rotate(0deg);
+      }
+      10% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(var(--rot));
       }
     }
 
-    @media (max-width: 520px) {
-      body {
-        padding: 10px;
+    @media (max-width: 940px) {
+      .hero,
+      .main-grid {
+        grid-template-columns: 1fr;
       }
 
-      .app-shell {
-        width: 100%;
-        min-height: calc(100vh - 20px);
+      .game-panel {
+        min-height: initial;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        width: min(100% - 20px, 1120px);
+        padding-top: 18px;
       }
 
-      .screen {
-        border-radius: 26px;
-        padding: 20px 16px 18px;
+      .hero-card,
+      .setup-card,
+      .players-panel,
+      .game-panel,
+      .inbox-panel,
+      .activity-panel {
+        padding: 18px;
       }
 
-      .scoreboard {
-        border-radius: 20px;
+      .stats,
+      .player-cards,
+      .controls,
+      .send-bar {
+        grid-template-columns: 1fr;
       }
 
-      .star-btn {
-        width: 50px;
-        height: 50px;
+      .card-stage {
+        min-height: 260px;
+      }
+
+      h1 {
+        font-size: 2.2rem;
       }
     }
   </style>
 </head>
-<body class="theme-player-1">
-  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
-  <div class="app-shell">
-    <header id="scoreboard" class="scoreboard" aria-live="polite"></header>
-    <main id="app" aria-live="polite"></main>
+<body>
+  <div class="glow one"></div>
+  <div class="glow two"></div>
+  <div class="glow three"></div>
+
+  <div class="app">
+    <section class="hero">
+      <div class="panel hero-card">
+        <div class="eyebrow">💌 칭찬을 주고받는 작은 게임</div>
+        <h1>칭찬이 쌓일수록<br />둘 다 더 반짝입니다.</h1>
+        <p>
+          카드를 뽑고, 상대에게 따뜻한 한마디를 보내세요. 보낼 때도 점수,
+          받을 때도 점수가 올라가며 레벨이 성장합니다.
+        </p>
+        <div class="stats">
+          <div class="stat">
+            <strong id="totalCompliments">0</strong>
+            <span>전체 칭찬 전송 수</span>
+          </div>
+          <div class="stat">
+            <strong id="topLevel">칭찬 새싹</strong>
+            <span>현재 최고 레벨</span>
+          </div>
+          <div class="stat">
+            <strong id="storageState">자동 저장</strong>
+            <span>새로고침 후에도 유지</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel setup-card">
+        <div>
+          <h2>플레이어 설정</h2>
+          <div class="setup-grid">
+            <div>
+              <label for="player1Input">플레이어 1 이름</label>
+              <input id="player1Input" type="text" maxlength="12" placeholder="예: 다니엘" />
+            </div>
+            <div>
+              <label for="player2Input">플레이어 2 이름</label>
+              <input id="player2Input" type="text" maxlength="12" placeholder="예: 수진" />
+            </div>
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="primary-btn" id="saveNamesBtn">이름 저장하기</button>
+          <button class="ghost-btn" id="resetBtn" type="button">게임 초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="column">
+        <div class="panel players-panel">
+          <h2 class="section-title">플레이어 현황</h2>
+          <div class="player-cards" id="playerCards"></div>
+        </div>
+
+        <div class="panel game-panel">
+          <h2 class="section-title">칭찬 카드 뽑기</h2>
+          <div class="controls">
+            <div>
+              <label for="fromSelect">보내는 사람</label>
+              <select id="fromSelect"></select>
+            </div>
+            <div>
+              <label for="toSelect">받는 사람</label>
+              <select id="toSelect"></select>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button class="primary-btn" id="drawCardBtn">칭찬 카드 뽑기</button>
+            <button class="secondary-btn" id="shuffleCardBtn" type="button">다른 카드 보기</button>
+          </div>
+
+          <div class="card-stage" id="cardStage">
+            <div class="placeholder">
+              아직 칭찬 카드가 없어요.<br />
+              버튼을 눌러 오늘의 따뜻한 한마디를 뽑아보세요.
+            </div>
+          </div>
+
+          <div class="send-bar">
+            <div>
+              <label for="selectedCompliment">현재 선택된 칭찬</label>
+              <input id="selectedCompliment" type="text" readonly value="카드를 먼저 뽑아주세요" />
+            </div>
+            <div>
+              <label for="messagePreview">전송 미리보기</label>
+              <input id="messagePreview" type="text" readonly value="누가 누구에게 보낼지 선택하세요" />
+            </div>
+            <button class="primary-btn" id="sendBtn" type="button">칭찬 보내기</button>
+          </div>
+          <div class="hint">보내는 사람은 +10점, 받는 사람은 +5점입니다.</div>
+        </div>
+      </div>
+
+      <div class="column">
+        <div class="panel inbox-panel">
+          <h2 class="section-title">칭찬 수신함</h2>
+          <div class="controls">
+            <div>
+              <label for="inboxSelect">수신함 보기</label>
+              <select id="inboxSelect"></select>
+            </div>
+            <div>
+              <label for="inboxCount">받은 칭찬 수</label>
+              <input id="inboxCount" type="text" readonly value="0개" />
+            </div>
+          </div>
+          <div class="list" id="inboxList"></div>
+        </div>
+
+        <div class="panel activity-panel">
+          <h2 class="section-title">최근 활동</h2>
+          <div class="list" id="activityList"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">작은 칭찬도 기록으로 남습니다. 서로의 하루를 따뜻하게 만들어보세요.</div>
   </div>
 
+  <div class="particle-layer" id="particleLayer"></div>
+  <div class="toast" id="toast"></div>
+
   <script>
-    (() => {
-      "use strict";
+    const STORAGE_KEY = "compliment-exchange-game-v1";
+    const complimentPool = [
+      "오늘도 빛나고 있어요",
+      "당신 덕분에 하루가 따뜻해요",
+      "정말 대단한 사람이에요",
+      "당신의 존재 자체가 선물이에요",
+      "함께 있으면 마음이 편안해져요",
+      "작은 배려가 큰 감동이 돼요",
+      "당신은 늘 좋은 에너지를 줘요",
+      "생각이 깊어서 배울 점이 많아요",
+      "말 한마디에도 진심이 느껴져요",
+      "당신의 미소가 분위기를 밝혀줘요",
+      "꾸준함이 정말 멋져요",
+      "주변 사람을 잘 챙기는 모습이 아름다워요",
+      "당신은 이미 충분히 소중한 사람이에요",
+      "어려운 순간에도 침착해서 믿음이 가요",
+      "당신의 센스는 언제나 반짝여요",
+      "노력하는 모습이 정말 감동적이에요",
+      "따뜻한 시선이 큰 힘이 돼요",
+      "당신과 이야기하면 자신감이 생겨요",
+      "당신의 진심은 늘 통하는 것 같아요",
+      "오늘도 누군가에게 큰 힘이 되었을 거예요",
+      "당신의 아이디어는 늘 신선하고 멋져요",
+      "있는 그대로의 당신이 참 좋아요",
+      "어떤 자리에서도 분위기를 좋게 만들어요",
+      "당신은 생각보다 훨씬 더 멋진 사람이에요",
+      "함께하면 뭐든 잘될 것 같은 기분이 들어요"
+    ];
 
-      // Setup
-      const POINTS_BY_RATING = { 1: 1, 2: 3, 3: 5, 4: 8, 5: 12 };
-      const DEFAULT_ROUNDS = 6;
-      const MAX_ROUNDS = 12;
+    const levelSteps = [
+      { name: "칭찬 새싹", min: 0 },
+      { name: "칭찬 고수", min: 60 },
+      { name: "칭찬 마스터", min: 140 }
+    ];
 
-      // Game State
-      const initialState = () => ({
-        phase: "setup",
+    function createDefaultState() {
+      return {
         players: [
-          { name: "", score: 0, highStreak: 0, longestHighStreak: 0 },
-          { name: "", score: 0, highStreak: 0, longestHighStreak: 0 }
+          { id: 1, name: "다니엘", score: 0, inbox: [] },
+          { id: 2, name: "수진", score: 0, inbox: [] }
         ],
-        totalRounds: DEFAULT_ROUNDS,
-        roundNumber: 1,
-        turnIndex: 0,
-        currentCompliment: "",
-        activeRating: 0,
-        roundHighlight: null,
-        complimentLog: []
+        selectedCard: "",
+        totalSent: 0,
+        activities: []
+      };
+    }
+
+    let state = loadState();
+
+    const player1Input = document.getElementById("player1Input");
+    const player2Input = document.getElementById("player2Input");
+    const saveNamesBtn = document.getElementById("saveNamesBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const fromSelect = document.getElementById("fromSelect");
+    const toSelect = document.getElementById("toSelect");
+    const inboxSelect = document.getElementById("inboxSelect");
+    const drawCardBtn = document.getElementById("drawCardBtn");
+    const shuffleCardBtn = document.getElementById("shuffleCardBtn");
+    const sendBtn = document.getElementById("sendBtn");
+    const selectedCompliment = document.getElementById("selectedCompliment");
+    const messagePreview = document.getElementById("messagePreview");
+    const playerCards = document.getElementById("playerCards");
+    const cardStage = document.getElementById("cardStage");
+    const inboxList = document.getElementById("inboxList");
+    const activityList = document.getElementById("activityList");
+    const inboxCount = document.getElementById("inboxCount");
+    const totalCompliments = document.getElementById("totalCompliments");
+    const topLevel = document.getElementById("topLevel");
+    const storageState = document.getElementById("storageState");
+    const particleLayer = document.getElementById("particleLayer");
+    const toast = document.getElementById("toast");
+
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const fallbackState = createDefaultState();
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return fallbackState;
+        const parsed = JSON.parse(saved);
+        if (!parsed.players || parsed.players.length !== 2) return fallbackState;
+        return {
+          players: parsed.players.map((player, index) => ({
+            id: index + 1,
+            name: typeof player.name === "string" && player.name.trim() ? player.name.trim() : fallbackState.players[index].name,
+            score: Number(player.score) || 0,
+            inbox: Array.isArray(player.inbox) ? player.inbox : []
+          })),
+          selectedCard: typeof parsed.selectedCard === "string" ? parsed.selectedCard : "",
+          totalSent: Number(parsed.totalSent) || 0,
+          activities: Array.isArray(parsed.activities) ? parsed.activities.slice(0, 20) : []
+        };
+      } catch (error) {
+        console.warn("state load failed", error);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storageState.textContent = "저장 완료";
+      clearTimeout(saveState.timer);
+      saveState.timer = setTimeout(() => {
+        storageState.textContent = "자동 저장";
+      }, 1000);
+    }
+
+    function getLevel(score) {
+      let current = levelSteps[0].name;
+      for (const step of levelSteps) {
+        if (score >= step.min) current = step.name;
+      }
+      return current;
+    }
+
+    function getProgress(score) {
+      if (score >= levelSteps[2].min) return 100;
+      if (score >= levelSteps[1].min) {
+        return 40 + ((score - levelSteps[1].min) / (levelSteps[2].min - levelSteps[1].min)) * 60;
+      }
+      return Math.min(40, (score / levelSteps[1].min) * 40);
+    }
+
+    function formatTime(timestamp) {
+      const date = new Date(timestamp);
+      return date.toLocaleString("ko-KR", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
       });
+    }
 
-      let state = initialState();
+    function populateInputs() {
+      const previousFrom = fromSelect.value;
+      const previousTo = toSelect.value;
+      const previousInbox = inboxSelect.value;
 
-      // UI Rendering
-      const body = document.body;
-      const app = document.getElementById("app");
-      const scoreboard = document.getElementById("scoreboard");
+      player1Input.value = state.players[0].name;
+      player2Input.value = state.players[1].name;
 
-      function getCurrentGiver() {
-        return state.players[state.turnIndex];
+      const options = state.players
+        .map((player) => `<option value="${player.id}">${escapeHtml(player.name)}</option>`)
+        .join("");
+      fromSelect.innerHTML = options;
+      toSelect.innerHTML = options;
+      inboxSelect.innerHTML = options;
+
+      fromSelect.value = previousFrom || String(state.players[0].id);
+      toSelect.value = previousTo || String(state.players[1].id);
+      inboxSelect.value = previousInbox || String(state.players[0].id);
+
+      if (fromSelect.value === toSelect.value) {
+        fromSelect.value = String(state.players[0].id);
+        toSelect.value = String(state.players[1].id);
       }
+    }
 
-      function getCurrentReceiver() {
-        return state.players[(state.turnIndex + 1) % 2];
-      }
+    function renderPlayers() {
+      playerCards.innerHTML = state.players
+        .map((player) => {
+          const level = getLevel(player.score);
+          const progress = getProgress(player.score);
+          return `
+            <article class="player-card">
+              <div class="player-top">
+                <div>
+                  <div class="player-name">${escapeHtml(player.name)}</div>
+                  <div class="score">${player.score}<small>점</small></div>
+                </div>
+                <div class="badge">✨ ${level}</div>
+              </div>
+              <div>받은 칭찬 ${player.inbox.length}개</div>
+              <div class="meter">
+                <div class="meter-fill" style="width: ${progress}%"></div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
 
-      function isPlayingPhase() {
-        return state.phase !== "setup" && state.phase !== "results";
-      }
-
-      function escapeHtml(value) {
-        return String(value)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      function pluralize(value, singular, plural) {
-        return value === 1 ? singular : plural;
-      }
-
-      function currentThemeClass() {
-        return state.turnIndex === 0 ? "theme-player-1" : "theme-player-2";
-      }
-
-      function setTheme() {
-        body.classList.remove("theme-player-1", "theme-player-2");
-        body.classList.add(currentThemeClass());
-      }
-
-      function renderScoreboard() {
-        if (!isPlayingPhase()) {
-          scoreboard.className = "scoreboard";
-          scoreboard.innerHTML = "";
-          return;
-        }
-
-        const currentPlayerIndex = state.turnIndex;
-        scoreboard.className = "scoreboard visible";
-        scoreboard.innerHTML = `
-          <div class="score-grid">
-            ${state.players.map((player, index) => `
-              <section class="score-card player-${index + 1} ${index === currentPlayerIndex ? "active" : ""}">
-                <div class="score-name">${escapeHtml(player.name || `Player ${index + 1}`)}</div>
-                <div class="score-value">${player.score}</div>
-                <div class="score-meta">Streak: ${player.highStreak} high ${pluralize(player.highStreak, "rating", "ratings")}</div>
-              </section>
-            `).join("")}
-          </div>
-          <div class="round-strip">
-            <span>${state.phase === "compose" ? "Write the compliment" : state.phase === "rate" ? "Rate the compliment" : "Round highlight"}</span>
-            <span class="progress-pill">Round ${state.roundNumber} / ${state.totalRounds}</span>
+    function renderCard() {
+      selectedCompliment.value = state.selectedCard || "카드를 먼저 뽑아주세요";
+      if (!state.selectedCard) {
+        cardStage.innerHTML = `
+          <div class="placeholder">
+            아직 칭찬 카드가 없어요.<br />
+            버튼을 눌러 오늘의 따뜻한 한마디를 뽑아보세요.
           </div>
         `;
+        return;
       }
 
-      function renderScreen(html) {
-        app.innerHTML = `<section class="screen">${html}</section>`;
-        const screen = app.querySelector(".screen");
-        requestAnimationFrame(() => {
-          screen.classList.add("entered");
-        });
+      cardStage.innerHTML = `
+        <article class="compliment-card fly-in">
+          <div class="card-tag">칭찬 카드 도착</div>
+          <div class="card-text">“${escapeHtml(state.selectedCard)}”</div>
+          <div class="card-meta">
+            <span>지금 이 순간 전하기 좋은 칭찬</span>
+            <span>💗 랜덤 카드</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderPreview() {
+      const fromPlayer = getSelectedPlayer(fromSelect);
+      const toPlayer = getSelectedPlayer(toSelect);
+      if (!fromPlayer || !toPlayer) {
+        messagePreview.value = "플레이어를 선택하세요";
+        return;
+      }
+      if (fromPlayer.id === toPlayer.id) {
+        messagePreview.value = "서로 다른 플레이어를 선택하세요";
+        return;
+      }
+      messagePreview.value = `${fromPlayer.name} → ${toPlayer.name}`;
+    }
+
+    function renderInbox() {
+      const receiver = getSelectedPlayer(inboxSelect);
+      if (!receiver) return;
+
+      inboxCount.value = `${receiver.inbox.length}개`;
+      if (!receiver.inbox.length) {
+        inboxList.innerHTML = `<div class="empty">${escapeHtml(receiver.name)} 님에게 도착한 칭찬이 아직 없어요.</div>`;
+        return;
       }
 
-      function renderSetup() {
-        renderScreen(`
-          <div class="eyebrow">Two-player party game</div>
-          <h1 class="title">Compliment Exchange</h1>
-          <p class="subtitle">Take turns writing bold, funny, unexpectedly sweet compliments. The receiver scores each one, streaks unlock bonuses, and the final round crowns the compliment champion.</p>
-          <div class="stack">
-            <label>
-              Player 1 name
-              <input id="player1-name" type="text" maxlength="24" placeholder="Mina" value="${escapeHtml(state.players[0].name)}" />
-            </label>
-            <label>
-              Player 2 name
-              <input id="player2-name" type="text" maxlength="24" placeholder="Jae" value="${escapeHtml(state.players[1].name)}" />
-            </label>
-            <label>
-              Number of rounds
-              <input id="round-count" type="number" min="2" max="${MAX_ROUNDS}" step="1" value="${state.totalRounds}" />
-            </label>
-          </div>
-          <div class="tip-box">Scoring: 1 star = 1 pt, 2 = 3 pt, 3 = 5 pt, 4 = 8 pt, 5 = 12 pt. Every 3 straight 4-5 star ratings earned by the same giver adds a +5 streak bonus.</div>
-          <div class="button-row screen-footer">
-            <button id="start-game" class="primary-btn">Start the game</button>
-          </div>
-        `);
-
-        document.getElementById("start-game").addEventListener("click", startGame);
-      }
-
-      function renderCompose() {
-        const giver = getCurrentGiver();
-        const receiver = getCurrentReceiver();
-
-        renderScreen(`
-          <div class="eyebrow">${escapeHtml(giver.name)} is giving</div>
-          <h2 class="title">Write a compliment for ${escapeHtml(receiver.name)}</h2>
-          <p class="subtitle">Make it vivid, playful, and specific. The better the compliment lands, the bigger the score.</p>
-          <div class="theme-band">
-            <div class="turn-label">This turn</div>
-            <div class="turn-copy"><strong>${escapeHtml(giver.name)}</strong> is complimenting <strong>${escapeHtml(receiver.name)}</strong>.</div>
-          </div>
-          <label>
-            Your compliment
-            <textarea id="compliment-input" maxlength="280" placeholder="Example: Your laugh has better timing than a sitcom writer's room, and it somehow makes the whole day brighter.">${escapeHtml(state.currentCompliment)}</textarea>
-          </label>
-          <div class="helper-row">
-            <span>Hand the device back after writing.</span>
-            <span id="char-count">${state.currentCompliment.length}/280</span>
-          </div>
-          <div class="button-row screen-footer">
-            <button id="to-rating" class="primary-btn">Lock it in</button>
-          </div>
-        `);
-
-        const input = document.getElementById("compliment-input");
-        const charCount = document.getElementById("char-count");
-        input.focus();
-        input.addEventListener("input", () => {
-          state.currentCompliment = input.value;
-          charCount.textContent = `${input.value.length}/280`;
-        });
-
-        document.getElementById("to-rating").addEventListener("click", moveToRating);
-      }
-
-      function renderRate() {
-        const giver = getCurrentGiver();
-        const receiver = getCurrentReceiver();
-        const activeRating = state.activeRating;
-
-        renderScreen(`
-          <div class="eyebrow">${escapeHtml(receiver.name)} is rating</div>
-          <h2 class="title">How good was that compliment?</h2>
-          <p class="subtitle">Only ${escapeHtml(receiver.name)} gets to judge this one. Tap the stars to rate what ${escapeHtml(giver.name)} wrote.</p>
-          <div class="quote-card">
-            <p class="quote-text">"${escapeHtml(state.currentCompliment)}"</p>
-            <div class="quote-meta">${escapeHtml(giver.name)} to ${escapeHtml(receiver.name)}</div>
-          </div>
-          <div class="stars" role="radiogroup" aria-label="Rate this compliment from 1 to 5 stars">
-            ${[1, 2, 3, 4, 5].map((value) => `
-              <button
-                type="button"
-                class="star-btn ${value <= activeRating ? "active" : ""}"
-                data-rating="${value}"
-                role="radio"
-                aria-checked="${value === activeRating}"
-                aria-label="${value} ${pluralize(value, "star", "stars")}"
-              >
-                <span aria-hidden="true">★</span>
-              </button>
-            `).join("")}
-          </div>
-          <div class="rating-copy">${activeRating ? `${activeRating} ${pluralize(activeRating, "star", "stars")} = ${POINTS_BY_RATING[activeRating]} ${pluralize(POINTS_BY_RATING[activeRating], "point", "points")}` : "Pick a score from 1 to 5 stars."}</div>
-          <div class="button-row screen-footer">
-            <button id="submit-rating" class="primary-btn" ${activeRating ? "" : "disabled"}>Submit rating</button>
-          </div>
-        `);
-
-        app.querySelectorAll(".star-btn").forEach((button) => {
-          button.addEventListener("click", () => {
-            state.activeRating = Number(button.dataset.rating);
-            render();
-          });
-        });
-
-        document.getElementById("submit-rating").addEventListener("click", scoreRound);
-      }
-
-      function renderHighlight() {
-        const highlight = state.roundHighlight;
-        const bonusText = highlight.bonus > 0 ? ` + ${highlight.bonus} streak bonus` : "";
-
-        renderScreen(`
-          <div class="eyebrow">Compliment of the round</div>
-          <h2 class="title center">Round ${highlight.round} spotlight</h2>
-          <p class="subtitle center">${escapeHtml(highlight.receiverName)} rated this compliment ${highlight.rating} ${pluralize(highlight.rating, "star", "stars")}.</p>
-          <div class="quote-card">
-            <p class="quote-text">"${escapeHtml(highlight.text)}"</p>
-            <div class="quote-meta">${escapeHtml(highlight.giverName)} to ${escapeHtml(highlight.receiverName)}</div>
-          </div>
-          <div class="stats-grid">
-            <div class="stat-box">
-              <div class="stat-label">Points earned</div>
-              <div class="stat-value">${highlight.points}${bonusText}</div>
+      inboxList.innerHTML = receiver.inbox
+        .slice()
+        .reverse()
+        .map((item) => `
+          <article class="message-item">
+            <div class="message-top">
+              <span>${escapeHtml(item.from)} 님이 보냄</span>
+              <span>${formatTime(item.sentAt)}</span>
             </div>
-            <div class="stat-box">
-              <div class="stat-label">High-rating streak</div>
-              <div class="stat-value">${highlight.giverStreak}</div>
+            <div class="message-body">“${escapeHtml(item.text)}”</div>
+          </article>
+        `)
+        .join("");
+    }
+
+    function renderActivity() {
+      if (!state.activities.length) {
+        activityList.innerHTML = `<div class="empty">첫 칭찬이 오가면 여기에 기록됩니다.</div>`;
+        return;
+      }
+
+      activityList.innerHTML = state.activities
+        .map((item) => `
+          <article class="activity-item">
+            <div class="activity-top">
+              <strong>${escapeHtml(item.from)} → ${escapeHtml(item.to)}</strong>
+              <span>${formatTime(item.sentAt)}</span>
             </div>
-          </div>
-          <div class="center">
-            <span class="mini-tag">${highlight.rating >= 4 ? "Big reaction" : "Solid effort"}</span>
-          </div>
-          <div class="button-row screen-footer">
-            <button id="continue-game" class="primary-btn">${state.roundNumber > state.totalRounds ? "See final results" : "Next round"}</button>
-          </div>
-        `);
+            <div>“${escapeHtml(item.text)}”</div>
+          </article>
+        `)
+        .join("");
+    }
 
-        document.getElementById("continue-game").addEventListener("click", advanceGame);
+    function renderSummary() {
+      totalCompliments.textContent = String(state.totalSent);
+      const highest = state.players.reduce((best, player) => player.score > best.score ? player : best, state.players[0]);
+      topLevel.textContent = getLevel(highest.score);
+    }
+
+    function renderAll() {
+      populateInputs();
+      renderPlayers();
+      renderCard();
+      renderPreview();
+      renderInbox();
+      renderActivity();
+      renderSummary();
+      updateButtonStates();
+    }
+
+    function updateButtonStates() {
+      const fromPlayer = getSelectedPlayer(fromSelect);
+      const toPlayer = getSelectedPlayer(toSelect);
+      const validPlayers = fromPlayer && toPlayer && fromPlayer.id !== toPlayer.id;
+      sendBtn.disabled = !state.selectedCard || !validPlayers;
+      shuffleCardBtn.disabled = !complimentPool.length;
+    }
+
+    function drawCard() {
+      const choices = complimentPool.filter((item) => item !== state.selectedCard);
+      const pool = choices.length ? choices : complimentPool;
+      state.selectedCard = pool[Math.floor(Math.random() * pool.length)];
+      saveState();
+      renderCard();
+      updateButtonStates();
+      showToast("새 칭찬 카드가 도착했어요.");
+    }
+
+    function sendCompliment() {
+      const fromPlayer = getSelectedPlayer(fromSelect);
+      const toPlayer = getSelectedPlayer(toSelect);
+
+      if (!state.selectedCard) {
+        showToast("먼저 칭찬 카드를 뽑아주세요.");
+        return;
       }
 
-      function renderResults() {
-        const [playerOne, playerTwo] = state.players;
-        const winner = playerOne.score === playerTwo.score ? null : (playerOne.score > playerTwo.score ? playerOne : playerTwo);
-        const topCompliment = findTopCompliment();
-        const winningThemeIndex = winner ? state.players.indexOf(winner) : 0;
-        body.classList.remove("theme-player-1", "theme-player-2");
-        body.classList.add(winningThemeIndex === 0 ? "theme-player-1" : "theme-player-2");
-
-        renderScreen(`
-          <div class="eyebrow">Final results</div>
-          <div class="results-banner">
-            <p>${winner ? "Winner" : "Tie game"}</p>
-            <h2 class="winner-line">${winner ? `${escapeHtml(winner.name)} wins!` : "It is a perfect tie."}</h2>
-            <p class="subtitle" style="margin-bottom:0;">${winner ? `${escapeHtml(winner.name)} finished with ${winner.score} points.` : `${escapeHtml(playerOne.name)} and ${escapeHtml(playerTwo.name)} both finished on ${playerOne.score} points.`}</p>
-          </div>
-          <div class="stats-grid">
-            <div class="stat-box">
-              <div class="stat-label">${escapeHtml(playerOne.name)}</div>
-              <div class="stat-value">${playerOne.score} pts</div>
-              <div class="score-meta">Best streak: ${playerOne.longestHighStreak}</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-label">${escapeHtml(playerTwo.name)}</div>
-              <div class="stat-value">${playerTwo.score} pts</div>
-              <div class="score-meta">Best streak: ${playerTwo.longestHighStreak}</div>
-            </div>
-          </div>
-          <h3 style="margin-bottom:12px;">MVP compliment replay</h3>
-          <div class="quote-card">
-            <p class="quote-text">"${escapeHtml(topCompliment.text)}"</p>
-            <div class="quote-meta">${escapeHtml(topCompliment.giverName)} to ${escapeHtml(topCompliment.receiverName)} • ${topCompliment.rating} ${pluralize(topCompliment.rating, "star", "stars")} • ${topCompliment.points} pts</div>
-          </div>
-          <div class="tip-box">Top compliment is chosen by highest star rating, then highest points, then the latest round if there is still a tie.</div>
-          <div class="button-row screen-footer">
-            <button id="play-again" class="primary-btn">Play again</button>
-          </div>
-        `);
-
-        document.getElementById("play-again").addEventListener("click", resetGame);
+      if (!fromPlayer || !toPlayer || fromPlayer.id === toPlayer.id) {
+        showToast("서로 다른 플레이어를 선택해주세요.");
+        return;
       }
 
-      function render() {
-        setTheme();
-        renderScoreboard();
+      const now = new Date().toISOString();
+      const payload = {
+        from: fromPlayer.name,
+        to: toPlayer.name,
+        text: state.selectedCard,
+        sentAt: now
+      };
 
-        if (state.phase === "setup") {
-          renderSetup();
-          return;
-        }
+      fromPlayer.score += 10;
+      toPlayer.score += 5;
+      toPlayer.inbox.push(payload);
+      state.totalSent += 1;
+      state.activities = [payload, ...state.activities].slice(0, 12);
 
-        if (state.phase === "compose") {
-          renderCompose();
-          return;
-        }
+      const sentText = state.selectedCard;
+      state.selectedCard = "";
+      saveState();
+      renderAll();
+      triggerParticles();
+      showToast(`${fromPlayer.name} 님이 ${toPlayer.name} 님에게 칭찬을 보냈어요.`);
 
-        if (state.phase === "rate") {
-          renderRate();
-          return;
-        }
+      const nextInboxValue = String(toPlayer.id);
+      inboxSelect.value = nextInboxValue;
+      renderInbox();
+      selectedCompliment.value = sentText;
+    }
 
-        if (state.phase === "highlight" && state.roundHighlight) {
-          renderHighlight();
-          return;
-        }
-
-        renderResults();
+    function saveNames() {
+      const nextNames = [player1Input.value.trim(), player2Input.value.trim()];
+      const previousNames = state.players.map((player) => player.name);
+      if (!nextNames[0] || !nextNames[1]) {
+        showToast("두 플레이어의 이름을 모두 입력해주세요.");
+        return;
+      }
+      if (nextNames[0] === nextNames[1]) {
+        showToast("플레이어 이름은 서로 다르게 입력해주세요.");
+        return;
       }
 
-      // Scoring
-      function startGame() {
-        const playerOneName = document.getElementById("player1-name").value.trim() || "Player 1";
-        const playerTwoName = document.getElementById("player2-name").value.trim() || "Player 2";
-        const enteredRounds = Number(document.getElementById("round-count").value);
-        const roundTotal = Math.max(2, Math.min(MAX_ROUNDS, Number.isFinite(enteredRounds) ? Math.round(enteredRounds) : DEFAULT_ROUNDS));
+      state.players[0].name = nextNames[0];
+      state.players[1].name = nextNames[1];
 
-        state = {
-          ...initialState(),
-          phase: "compose",
-          players: [
-            { name: playerOneName, score: 0, highStreak: 0, longestHighStreak: 0 },
-            { name: playerTwoName, score: 0, highStreak: 0, longestHighStreak: 0 }
-          ],
-          totalRounds: roundTotal
-        };
-
-        render();
-      }
-
-      function moveToRating() {
-        const text = state.currentCompliment.trim();
-        if (!text) {
-          return;
-        }
-
-        state.currentCompliment = text;
-        state.activeRating = 0;
-        state.phase = "rate";
-        render();
-      }
-
-      function scoreRound() {
-        if (!state.activeRating) {
-          return;
-        }
-
-        const giver = state.players[state.turnIndex];
-        const receiver = state.players[(state.turnIndex + 1) % 2];
-        const rating = state.activeRating;
-        const basePoints = POINTS_BY_RATING[rating];
-        const highRating = rating >= 4;
-
-        giver.highStreak = highRating ? giver.highStreak + 1 : 0;
-        giver.longestHighStreak = Math.max(giver.longestHighStreak, giver.highStreak);
-
-        let bonus = 0;
-        if (highRating && giver.highStreak > 0 && giver.highStreak % 3 === 0) {
-          bonus = 5;
-        }
-
-        const totalPoints = basePoints + bonus;
-        giver.score += totalPoints;
-
-        const highlight = {
-          round: state.roundNumber,
-          giverName: giver.name,
-          receiverName: receiver.name,
-          text: state.currentCompliment,
-          rating,
-          points: totalPoints,
-          bonus,
-          giverStreak: giver.highStreak
-        };
-
-        state.complimentLog.push({
-          round: state.roundNumber,
-          giverIndex: state.turnIndex,
-          giverName: giver.name,
-          receiverName: receiver.name,
-          text: state.currentCompliment,
-          rating,
-          points: totalPoints,
-          bonus
+      state.players.forEach((player) => {
+        player.inbox = player.inbox.map((message) => {
+          const from = message.from === previousNames[0]
+            ? nextNames[0]
+            : message.from === previousNames[1]
+              ? nextNames[1]
+              : message.from;
+          const to = message.to === previousNames[0]
+            ? nextNames[0]
+            : message.to === previousNames[1]
+              ? nextNames[1]
+              : message.to;
+          return { ...message, from, to };
         });
+      });
 
-        state.roundHighlight = highlight;
-        state.phase = "highlight";
-        state.activeRating = 0;
+      state.activities = state.activities.map((message) => {
+        const from = message.from === previousNames[0]
+          ? nextNames[0]
+          : message.from === previousNames[1]
+            ? nextNames[1]
+            : message.from;
+        const to = message.to === previousNames[0]
+          ? nextNames[0]
+          : message.to === previousNames[1]
+            ? nextNames[1]
+            : message.to;
+        return { ...message, from, to };
+      });
 
-        if (rating >= 4) {
-          launchConfetti();
-        }
+      saveState();
+      renderAll();
+      showToast("플레이어 이름을 저장했어요.");
+    }
 
-        render();
+    function resetGame() {
+      const confirmed = window.confirm("점수와 수신함을 모두 초기화할까요?");
+      if (!confirmed) return;
+      state = createDefaultState();
+      localStorage.removeItem(STORAGE_KEY);
+      saveState();
+      renderAll();
+      showToast("게임을 초기화했어요.");
+    }
+
+    function getSelectedPlayer(select) {
+      const id = Number(select.value);
+      return state.players.find((player) => player.id === id);
+    }
+
+    function triggerParticles() {
+      const centerX = window.innerWidth / 2;
+      const centerY = Math.max(180, window.innerHeight * 0.35);
+      const symbols = ["💖", "💛", "⭐", "✨", "💌"];
+
+      for (let i = 0; i < 24; i += 1) {
+        const particle = document.createElement("span");
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 70 + Math.random() * 180;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+        const rotate = `${-220 + Math.random() * 440}deg`;
+
+        particle.className = "particle";
+        particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        particle.style.left = `${centerX}px`;
+        particle.style.top = `${centerY}px`;
+        particle.style.setProperty("--dx", `${dx}px`);
+        particle.style.setProperty("--dy", `${dy}px`);
+        particle.style.setProperty("--rot", rotate);
+        particle.style.animationDelay = `${Math.random() * 0.08}s`;
+
+        particleLayer.appendChild(particle);
+        particle.addEventListener("animationend", () => particle.remove(), { once: true });
       }
+    }
 
-      function advanceGame() {
-        const nextRound = state.roundNumber + 1;
-        if (nextRound > state.totalRounds) {
-          state.phase = "results";
-          render();
-          return;
-        }
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 1800);
+    }
 
-        state.roundNumber = nextRound;
-        state.turnIndex = (state.turnIndex + 1) % 2;
-        state.currentCompliment = "";
-        state.roundHighlight = null;
-        state.phase = "compose";
-        render();
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    saveNamesBtn.addEventListener("click", saveNames);
+    resetBtn.addEventListener("click", resetGame);
+    drawCardBtn.addEventListener("click", drawCard);
+    shuffleCardBtn.addEventListener("click", drawCard);
+    sendBtn.addEventListener("click", sendCompliment);
+    fromSelect.addEventListener("change", () => {
+      if (fromSelect.value === toSelect.value) {
+        toSelect.value = state.players.find((player) => String(player.id) !== fromSelect.value).id;
       }
-
-      function findTopCompliment() {
-        if (!state.complimentLog.length) {
-          return {
-            text: "No compliments were recorded.",
-            giverName: state.players[0].name,
-            receiverName: state.players[1].name,
-            rating: 0,
-            points: 0
-          };
-        }
-
-        return [...state.complimentLog].sort((a, b) => {
-          if (b.rating !== a.rating) return b.rating - a.rating;
-          if (b.points !== a.points) return b.points - a.points;
-          return b.round - a.round;
-        })[0];
+      renderPreview();
+      updateButtonStates();
+    });
+    toSelect.addEventListener("change", () => {
+      if (fromSelect.value === toSelect.value) {
+        fromSelect.value = state.players.find((player) => String(player.id) !== toSelect.value).id;
       }
+      renderPreview();
+      updateButtonStates();
+    });
+    inboxSelect.addEventListener("change", renderInbox);
 
-      function resetGame() {
-        const existingNames = state.players.map((player) => player.name);
-        state = initialState();
-        state.players[0].name = existingNames[0];
-        state.players[1].name = existingNames[1];
-        render();
-      }
+    [player1Input, player2Input].forEach((input) => {
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") saveNames();
+      });
+    });
 
-      // Animations
-      const canvas = document.getElementById("confetti-canvas");
-      const context = canvas.getContext("2d");
-      let confettiPieces = [];
-      let confettiFrame = 0;
-      let confettiAnimationId = 0;
-
-      function resizeCanvas() {
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = window.innerWidth * dpr;
-        canvas.height = window.innerHeight * dpr;
-        canvas.style.width = `${window.innerWidth}px`;
-        canvas.style.height = `${window.innerHeight}px`;
-        context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function launchConfetti() {
-        resizeCanvas();
-        const colors = ["#ff6b98", "#4f8dfc", "#ffbf3f", "#6be3c2", "#ffffff"];
-        const burstX = window.innerWidth / 2;
-        const burstY = Math.max(140, window.innerHeight * 0.28);
-
-        for (let index = 0; index < 100; index += 1) {
-          const angle = (Math.PI * 2 * index) / 100 + Math.random() * 0.32;
-          const speed = 2 + Math.random() * 6.2;
-          confettiPieces.push({
-            x: burstX,
-            y: burstY,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 2.5,
-            gravity: 0.12 + Math.random() * 0.06,
-            size: 5 + Math.random() * 7,
-            rotation: Math.random() * Math.PI,
-            spin: (Math.random() - 0.5) * 0.28,
-            opacity: 1,
-            color: colors[index % colors.length],
-            shape: Math.random() > 0.5 ? "rect" : "circle"
-          });
-        }
-
-        if (!confettiAnimationId) {
-          confettiAnimationId = requestAnimationFrame(animateConfetti);
-        }
-      }
-
-      function animateConfetti() {
-        confettiAnimationId = requestAnimationFrame(animateConfetti);
-        confettiFrame += 1;
-        context.clearRect(0, 0, canvas.width, canvas.height);
-
-        confettiPieces = confettiPieces.filter((piece) => piece.opacity > 0.02 && piece.y < window.innerHeight + 40);
-
-        confettiPieces.forEach((piece) => {
-          piece.vy += piece.gravity;
-          piece.x += piece.vx;
-          piece.y += piece.vy;
-          piece.rotation += piece.spin;
-          piece.opacity *= 0.986;
-
-          context.save();
-          context.globalAlpha = piece.opacity;
-          context.translate(piece.x, piece.y);
-          context.rotate(piece.rotation);
-          context.fillStyle = piece.color;
-
-          if (piece.shape === "rect") {
-            context.fillRect(-piece.size / 2, -piece.size / 3, piece.size, piece.size * 0.66);
-          } else {
-            context.beginPath();
-            context.arc(0, 0, piece.size / 2, 0, Math.PI * 2);
-            context.fill();
-          }
-
-          context.restore();
-        });
-
-        if (!confettiPieces.length || confettiFrame > 240) {
-          context.clearRect(0, 0, canvas.width, canvas.height);
-          confettiPieces = [];
-          confettiFrame = 0;
-          cancelAnimationFrame(confettiAnimationId);
-          confettiAnimationId = 0;
-        }
-      }
-
-      window.addEventListener("resize", resizeCanvas);
-      resizeCanvas();
-      render();
-    })();
+    renderAll();
   </script>
 </body>
 </html>
